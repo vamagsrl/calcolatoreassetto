@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="ISO-8859-1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcolo Assetti</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #383e42 0%, #383e42 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  .container {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    padding: 40px;
+    max-width: 700px;
+    width: 100%;
+  }
+  h1 {
+    color: #0f0f0f;
+    text-align: center;
+    margin-top: 30px;
+    margin-bottom: 30px;
+    font-size: 36px;
+  }
+  h2 {
+    color: #0f0f0f;
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 28px;
+  }
+  section {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 5px rgba(0,0,0,0.1);
+  }
+  section[id=riassunto] {
+    background: #f59c00;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 5px rgba(0,0,0,0.1);
+  }
+  label {
+    display: block;
+    color: #555;
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .input-grid {
+    display: grid;
+    width: 95%;
+    gap: 10px;
+    margin-bottom: 15px;
+  }  
+  input[type="number"] {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: border-color 0.3s;
+  } 
+  input[type="number"]:focus {
+    outline: none;
+    border-color: #667eea;
+  }  
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 15px;
+  }
+  .output {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: 700;    
+  }
+  .output-finale {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 32px;
+    color: #ffffff;     
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+<img id="miaImmagine" src="https://a7d4b1.mailupclient.com/assets/1/Logo_Vamag_2013(0).png" alt="Immagine ridotta">
+
+  <script>
+    const img = document.getElementById('miaImmagine');
+    img.addEventListener('load', () => {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      img.width = w * 0.32;   // riduzione al 30%
+      img.height = h * 0.32;  // proporzionale
+    });
+
+    // Se l'immagine è già caricata (cache browser)
+    if (img.complete) img.dispatchEvent(new Event('load'));
+  </script>
+  
+<h1>Assetto Auto</h1>
+<h1>New Dimension vs Tutti</h1>
+
+<section id="attuale">
+  <h2>Il vostro assetto</h2>
+  <div class="input-grid">
+  <label>Tempo di un assetto (minuti):
+    <input type="number" id="tempo" value="10" min="1">
+  </label>
+  <label>Numero di assetti in un giorno:
+    <input type="number" id="assettiGiorno" value="5" min="1">
+  </label>
+  <label>Costo orario manodopera (€/ora):
+    <input type="number" id="costoOra" value="25" min="1">
+  </label>
+  </div>
+
+  <div class="output">
+    Giorni lavorativi all'anno: <span id="giorniAttuale">-</span>
+  </div>
+  <div class="output">
+    Costo totale annuale (€): <span id="costoAttuale">-</span>
+  </div>
+</section>
+
+<section id="nd">
+  <h2>Assetto 3D New Dimension</h2>
+  <div class="output">
+    Giorni lavorativi all'anno: <span id="giorniND">-</span>
+  </div>
+  <div class="output">
+    Costo totale annuale (€): <span id="costoND">-</span>
+  </div>
+</section>
+
+<section id="riassunto">
+  <div class="output-finale">
+    Risparmio giorni lavorativi: <span id="risparmioGiorni">-</span>
+  </div>
+  <div class="output-finale">
+    Risparmio costo totale: <span id="risparmioCosto">-</span>
+  </div>
+</section>
+
+<script>
+function calcola() {
+  const tempo = parseFloat(document.getElementById("tempo").value);
+  const assettiGiorno = parseFloat(document.getElementById("assettiGiorno").value);
+  const costoOra = parseFloat(document.getElementById("costoOra").value);
+
+  // Calcolo sezione "Attuale"
+  const minutiGiorno = tempo * assettiGiorno;
+  const oreAnno = (minutiGiorno / 60) * 250; // 250 giorni lavorativi all'anno
+  const giorniAttuale = (oreAnno / 8).toFixed(2); // 8 ore/giorno
+  const costoAttuale = (oreAnno * costoOra).toFixed(2);
+
+  // Calcolo sezione "ND" (6 minuti per assetto)
+  const minutiGiornoND = 6 * assettiGiorno;
+  const oreAnnoND = (minutiGiornoND / 60) * 250;
+  const giorniND = (oreAnnoND / 8).toFixed(2);
+  const costoND = (oreAnnoND * costoOra).toFixed(2);
+
+  // Aggiorna output
+  document.getElementById("giorniAttuale").textContent = giorniAttuale;
+  document.getElementById("costoAttuale").textContent = costoAttuale;
+  document.getElementById("giorniND").textContent = giorniND;
+  document.getElementById("costoND").textContent = costoND;
+
+  // Calcolo risparmi
+  const risparmioGiorni = ((1 - giorniND / giorniAttuale) * 100).toFixed(2);
+  const risparmioCosto = ((1 - costoND / costoAttuale) * 100).toFixed(2);
+
+  document.getElementById("risparmioGiorni").textContent = risparmioGiorni + " %";
+  document.getElementById("risparmioCosto").textContent = risparmioCosto + " %";
+}
+
+// Ricalcolo in tempo reale
+document.querySelectorAll("input").forEach(input => {
+  input.addEventListener("input", calcola);
+});
+
+// Calcolo iniziale
+calcola();
+</script>
+
+</body>
+</div>
+</html>
